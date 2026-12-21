@@ -4,7 +4,6 @@ import Section from '../../../components/Section.astro';
 import ProjectList from '../../../components/ProjectList.astro';
 import WritingList from '../../../components/WritingList.astro';
 import { audience, caseStudiesBySlug, contact, openSource, projects } from '../../../data';
-import { writingSchemas } from '../../../lib/structured-data';
 
 const studies = caseStudiesBySlug(audience('engineers').caseStudies);
 const openSourceNames = new Set(openSource.items.map((item) => item.name));
@@ -19,7 +18,7 @@ const sections = [
 ];
 ---
 
-<AudiencePage slug="engineers" sections={sections} structuredData={writingSchemas()}>
+<AudiencePage slug="engineers" sections={sections}>
   <div class="button-row" slot="actions">
     {
       github && (

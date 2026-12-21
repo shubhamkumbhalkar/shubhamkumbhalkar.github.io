@@ -11,20 +11,38 @@
     "Scalable Microservices"
   ],
   "highlights": [
-    { "value": "10+", "label": "Years Experience" },
-    { "value": "$48B+", "label": "Revenue Processed" },
-    { "value": "99.99%", "label": "Uptime" },
-    { "value": "500K+", "label": "Req/Sec Systems" },
-    { "value": "15+", "label": "Services Migrated" },
-    { "value": "40%", "label": "Cost Reduction" }
+    {
+      "value": "10+",
+      "label": "Years Experience"
+    },
+    {
+      "value": "$48B+",
+      "label": "Revenue Processed"
+    },
+    {
+      "value": "99.99%",
+      "label": "Uptime"
+    },
+    {
+      "value": "500K+",
+      "label": "Req/Sec Systems"
+    },
+    {
+      "value": "15+",
+      "label": "Services Migrated"
+    },
+    {
+      "value": "40%",
+      "label": "Cost Reduction"
+    }
   ],
   "about": [
-    "Dynamic Senior Software Engineer with 10+ years of experience delivering scalable, high-impact solutions across fintech, e-commerce, and cloud infrastructure. Currently at Amazon, architecting systems that process hundreds of thousands of requests per second across distributed microservices.",
-    "I own end-to-end projects - from designing multi-unit ordering solutions that cut merchant costs by 40%, to migrating Tier-1 services with zero downtime. I'm passionate about leveraging technology to deliver measurable business value, mentoring engineers, and building high-performing teams.",
-    "My approach combines deep backend expertise in Java, Python, and Rust with cloud-native AWS infrastructure (CDK, Lambda, EKS) and a relentless focus on reliability, security, and operational excellence."
+    "I'm a software engineer at Amazon building software since 2016, across fintech, e-commerce and cloud infrastructure. My work is backend systems that handle a lot of traffic and can't go down: services with hundreds of thousands of requests per second across distributed microservices.",
+    "I usually own a project end to end. At Amazon that has meant a multi-unit ordering design that cut merchant costs by 40%, and migrating Tier-1 services with zero downtime. I also mentor engineers on my team.",
+    "I work mostly in Java, Python and Rust, on AWS with CDK, Lambda and EKS. I care most about reliability, security and keeping systems easy to operate."
   ],
   "siteUrl": "https://shubhamkumbhalkar.github.io/",
-  "metaDescription": "Senior Software Engineer with 10+ years building scalable distributed systems, cloud-native platforms, and high-throughput services.",
+  "metaDescription": "Shubham Kumbhalkar is a software engineer at Amazon who builds high-throughput backend services. He writes for BLOG@CACM and judges hackathons, including HackMIT 2026.",
   "socialImage": "/og-image.png",
   "socialImageAlt": "Shubham Kumbhalkar — Senior Software Engineer",
   "headshot": {
@@ -32,7 +50,8 @@
     "png": "/headshot.png",
     "alt": "Shubham Kumbhalkar",
     "width": 600,
-    "height": 600
+    "height": 600,
+    "jpg": "/headshot.jpg"
   },
   "resume": "/Resume_Shubham_Kumbhalkar.pdf",
   "worksFor": "Amazon",
@@ -67,6 +86,11 @@
     "https://medium.com/@shubham.kumbhalkar",
     "https://thenucleargeeks.com/author/shubhamkumbhalkar/",
     "https://orcid.org/0009-0008-3700-3594",
-    "https://scholar.google.com/citations?user=XXWruvEAAAAJ"
-  ]
+    "https://scholar.google.com/citations?user=XXWruvEAAAAJ",
+    "https://dev.to/shubhamkumbhalkar"
+  ],
+  "givenName": "Shubham",
+  "familyName": "Kumbhalkar",
+  "orcid": "0009-0008-3700-3594",
+  "alternateName": "Shubham Nandkishor Kumbhalkar"
 }

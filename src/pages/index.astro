@@ -1,52 +1,74 @@
 ---
 import Base from '../layouts/Base.astro';
 import Section from '../components/Section.astro';
-import AudienceChooser from '../components/AudienceChooser.astro';
-import ExternalLink from '../components/ExternalLink.astro';
 import ContactForm from '../components/ContactForm.astro';
 import ContactBlock from '../components/ContactBlock.astro';
 import {
+  audiencePath,
+  audiences,
   caseStudies,
   caseStudiesBySlug,
   contact,
   formatDate,
   home,
+  judging,
   profile,
   publications,
   writing,
 } from '../data';
-import { writingSchemas } from '../lib/structured-data';
+import type { AudienceSlug } from '../data/types';
+import { profilePageSchema } from '../lib/structured-data';
+import { lastModifiedFor } from '../lib/build-info';
 
 const selectedWork = caseStudiesBySlug(home.selectedWork);
 
-// Writing preview: dated articles, newest first, then the most recent paper.
-const datedArticles = writing.articles
-  .filter((article) => article.published)
+// Writing list: dated articles newest first, minus the featured piece, then the latest paper.
+const articles = writing.articles
+  .filter((article) => article.url !== home.featured.url)
   .sort((a, b) => (b.published ?? '').localeCompare(a.published ?? ''));
 const latestPaper = [...publications].sort((a, b) => b.year.localeCompare(a.year))[0];
+
+const topEvents = judging.events.slice(0, 3);
+const moreEvents = judging.events.length - topEvents.length;
+
+// "keep working" gets the signature underline.
+const [statementLead, statementTail] = home.statement.split('keep working');
 ---
 
 <Base
   title={`${profile.name} | ${profile.jobTitle}`}
   description={profile.metaDescription}
-  structuredData={writingSchemas()}
+  ogType="profile"
+  structuredData={[profilePageSchema('/', lastModifiedFor(['src/data/home.json', 'src/data/profile.json']))]}
 >
-  <section class="intro" aria-labelledby="intro-heading">
-    <div class="container intro__grid">
-      <div class="intro__text">
-        <p class="eyebrow">{home.eyebrow}</p>
-        <h1 id="intro-heading">{profile.name}</h1>
-        <p class="intro__statement">{home.statement}</p>
-        <p class="intro__links">
-          <a href="#paths">Choose a path</a>
-          <a href="#contact">Contact</a>
-          <a href={profile.resume} download>Resume (PDF)</a>
+  <section class="hero" aria-labelledby="intro-heading">
+    <div class="container hero__grid">
+      <div class="hero__text">
+        <p class="eyebrow hero__eyebrow"><span class="hero__dot" aria-hidden="true"></span>{home.eyebrow}</p>
+        <h1 id="intro-heading" class="hero__name">{profile.name}</h1>
+        <p class="hero__statement">
+          {
+            statementTail !== undefined ? (
+              <>
+                {statementLead}
+                <span class="mark">keep working</span>
+                {statementTail}
+              </>
+            ) : (
+              home.statement
+            )
+          }
         </p>
+        <p class="hero__intro">{home.intro}</p>
+        <div class="button-row hero__actions">
+          <a class="button button-primary" href="/work/">See my work</a>
+          <a class="button button-secondary" href={profile.resume} download>Resume (PDF)</a>
+        </div>
       </div>
-      <picture class="intro__photo">
+      <picture class="hero__photo">
         <source srcset={profile.headshot.webp} type="image/webp" />
         <img
-          src={profile.headshot.png}
+          src={profile.headshot.jpg}
           alt={profile.headshot.alt}
           width={profile.headshot.width}
           height={profile.headshot.height}
@@ -56,44 +78,50 @@ const latestPaper = [...publications].sort((a, b) => b.year.localeCompare(a.year
         />
       </picture>
     </div>
+    <div class="container">
+      <ul class="credentials" aria-label="Credentials">
+        {home.credentials.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
   </section>
 
-  <AudienceChooser />
-
-  <Section id="evidence" title={home.evidence.heading}>
-    <dl class="evidence">
-      {
-        home.evidence.items.map((item) => (
-          <div>
-            <dt>{item.label}</dt>
-            <dd>
-              <p>{item.text}</p>
-              <ExternalLink link={item.link} />
-            </dd>
-          </div>
-        ))
-      }
-    </dl>
-  </Section>
+  <section class="featured" aria-labelledby="featured-heading">
+    <div class="container">
+      <a class="featured__card" href={home.featured.url} target="_blank" rel="noopener">
+        <span class="featured__label">{home.featured.label}</span>
+        <span class="featured__meta">
+          {home.featured.venue} · <time datetime={home.featured.published}>{formatDate(home.featured.published)}</time>
+        </span>
+        <h2 id="featured-heading" class="featured__title">{home.featured.title}</h2>
+        {home.featured.summary && <span class="featured__summary">{home.featured.summary}</span>}
+        <span class="featured__cta">Read the essay<span aria-hidden="true"> →</span></span>
+        <span class="visually-hidden"> (opens in a new tab)</span>
+      </a>
+    </div>
+  </section>
 
   <Section id="work" title="Selected work">
-    <ol class="preview">
+    <ol class="work-cards">
       {
         selectedWork.map((study) => (
           <li>
-            <p class="meta">
-              {study.organization} · {study.period}
-            </p>
-            <h3>
-              <a href={`/work/${study.slug}/`}>{study.title}</a>
-            </h3>
-            {study.results[0] ? (
-              <p class="preview__result">
-                <strong>{study.results[0].value}</strong> {study.results[0].label}
-              </p>
-            ) : (
-              <p class="preview__result">{study.summary}</p>
-            )}
+            <a class="work-card" href={`/work/${study.slug}/`}>
+              <h3>{study.title}</h3>
+              {study.results[0] ? (
+                <span class="work-card__figure">
+                  <strong>{study.results[0].value}</strong>
+                  <span>{study.results[0].label}</span>
+                </span>
+              ) : (
+                <span class="work-card__figure work-card__figure--text">
+                  <strong>Open source</strong>
+                  <span>MIT-licensed</span>
+                </span>
+              )}
+              <span class="meta">
+                {study.organization} · {study.period}
+              </span>
+            </a>
           </li>
         ))
       }
@@ -101,13 +129,19 @@ const latestPaper = [...publications].sort((a, b) => b.year.localeCompare(a.year
     <p class="onward"><a href="/work/">All {caseStudies.length} case studies</a></p>
   </Section>
 
-  <Section id="writing" title="Writing and research">
+  <Section id="writing" title="Writing">
     <ol class="preview">
       {
-        datedArticles.map((article) => (
+        articles.map((article) => (
           <li>
             <p class="meta">
-              {article.venue} · <time datetime={article.published}>{formatDate(article.published ?? '')}</time>
+              {article.venue}
+              {article.published && (
+                <>
+                  {' · '}
+                  <time datetime={article.published}>{formatDate(article.published)}</time>
+                </>
+              )}
             </p>
             <h3>
               <a href={article.url} target="_blank" rel="noopener">
@@ -141,6 +175,48 @@ const latestPaper = [...publications].sort((a, b) => b.year.localeCompare(a.year
     <p class="onward"><a href="/writing/">All writing, research and talks</a></p>
   </Section>
 
+  <Section id="judging" title="Judging">
+    <ol class="preview">
+      {
+        topEvents.map((event) => (
+          <li>
+            <p class="meta">{event.meta}</p>
+            <h3>{event.title}</h3>
+          </li>
+        ))
+      }
+    </ol>
+    {
+      moreEvents > 0 && (
+        <p class="onward">
+          <a href="/for/editors/#judging">All {judging.events.length} events, with certificates</a>
+        </p>
+      )
+    }
+  </Section>
+
+  <Section id="about" title={`About ${profile.givenName}`}>
+    <div class="about">
+      {profile.about.slice(0, 2).map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+    <p class="onward"><a href="/cv/">Full CV</a></p>
+  </Section>
+
+  <Section id="paths" title={home.paths.heading} intro={home.paths.intro}>
+    <ul class="paths">
+      {
+        audiences.map((item) => (
+          <li>
+            <a href={audiencePath(item.slug as AudienceSlug)}>
+              <span class="paths__label">{item.label}</span>
+              <span class="paths__pitch">{item.pitch}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
   <Section id="contact" title="Get in touch" intro={contact.intro}>
     <ContactForm />
     <p class="meta">{contact.directLabel}</p>
@@ -149,112 +225,312 @@ const latestPaper = [...publications].sort((a, b) => b.year.localeCompare(a.year
 </Base>
 
 <style>
-  .intro {
-    padding: var(--space-8) 0 var(--space-8);
+  .hero {
+    padding: var(--space-7) 0 var(--space-6);
+    overflow: hidden;
   }
 
-  .intro__grid {
+  .hero__grid {
     display: grid;
     gap: var(--space-5);
   }
 
-  .intro__photo {
+  .hero__eyebrow {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .hero__dot {
+    flex: none;
+    margin-top: 0.3em;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--color-signal);
+    animation: pulse 2.4s var(--ease-out) infinite;
+  }
+
+  @keyframes pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-signal) 60%, transparent);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 0.6rem transparent;
+    }
+  }
+
+  .hero__name {
+    font-size: var(--text-3xl);
+    letter-spacing: -0.02em;
+    margin: var(--space-3) 0 var(--space-4);
+  }
+
+  .hero__statement {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1.3rem + 3vw, 3.5rem);
+    line-height: 1.08;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    max-width: 16ch;
+    margin: 0 0 var(--space-5);
+    color: var(--color-text);
+  }
+
+  .mark {
+    background-image: linear-gradient(
+      transparent 62%,
+      var(--color-mark-bg) 62%,
+      var(--color-mark-bg) 92%,
+      transparent 92%
+    );
+    padding: 0 0.08em;
+  }
+
+  .hero__intro {
+    max-width: 58ch;
+    font-size: var(--text-lg);
+    line-height: 1.55;
+    color: var(--color-muted);
+    margin: 0 0 var(--space-6);
+  }
+
+  .hero__actions {
+    align-items: center;
+  }
+
+  .hero__photo {
     order: -1;
   }
 
-  .intro__photo img {
-    width: 6rem;
+  .hero__photo img {
+    width: 6.5rem;
     aspect-ratio: 1;
     object-fit: cover;
-    border-radius: var(--radius);
+    border-radius: 50%;
+    border: 3px solid var(--color-surface);
+    box-shadow: 0 0 0 1px var(--color-border);
   }
 
-  .intro__statement {
-    font-family: var(--font-display);
-    font-size: var(--text-2xl);
-    line-height: 1.3;
-    font-weight: 500;
-    color: var(--color-text);
-    max-width: 30ch;
-    margin-bottom: var(--space-6);
-  }
-
-  .intro__links {
+  .credentials {
+    list-style: none;
+    margin: var(--space-7) 0 0;
+    padding: var(--space-4) 0 0;
+    border-top: 1px solid var(--color-border);
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2) var(--space-5);
-    margin: 0;
-  }
-
-  .intro__links a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-weight: 500;
-  }
-
-  @media (min-width: 900px) {
-    .intro {
-      padding: var(--space-9) 0 var(--space-8);
-    }
-
-    .intro__grid {
-      grid-template-columns: minmax(0, 9fr) minmax(0, 3fr);
-      gap: var(--space-7);
-      align-items: end;
-    }
-
-    .intro__photo {
-      order: 0;
-    }
-
-    .intro__photo img {
-      width: 100%;
-      max-width: 16rem;
-      margin-left: auto;
-    }
-  }
-
-  .evidence {
-    margin: 0;
-    display: grid;
-  }
-
-  .evidence div {
-    display: grid;
-    gap: var(--space-2);
-    padding: var(--space-5) 0;
-    border-top: 1px solid var(--color-border);
-  }
-
-  .evidence div:first-child {
-    border-top: 0;
-    padding-top: 0;
-  }
-
-  .evidence dt {
     font-size: var(--text-sm);
     font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--color-muted);
   }
 
-  .evidence dd {
-    margin: 0;
+  .credentials li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
   }
 
-  .evidence dd p {
-    font-family: var(--font-display);
+  .credentials li::before {
+    content: '';
+    width: 0.35rem;
+    height: 0.35rem;
+    background: var(--color-accent);
+    transform: rotate(45deg);
+  }
+
+  @media (min-width: 900px) {
+    .hero {
+      padding: var(--space-9) 0 var(--space-7);
+    }
+
+    .hero__grid {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: var(--space-7);
+      align-items: center;
+    }
+
+    .hero__photo {
+      order: 0;
+      justify-self: end;
+    }
+
+    .hero__photo img {
+      width: 100%;
+      max-width: 18rem;
+      border-radius: 1.25rem;
+      transform: rotate(2deg);
+      transition: transform 500ms var(--ease-out);
+    }
+
+    .hero__photo img:hover {
+      transform: rotate(0deg) scale(1.02);
+    }
+  }
+
+  .featured {
+    padding: 0 0 var(--space-8);
+  }
+
+  .featured__card {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    background: var(--color-feature-bg);
+    color: var(--color-feature-text);
+    text-decoration: none;
+    border-radius: 1rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 300ms var(--ease-out);
+  }
+
+  .featured__card::after {
+    content: '';
+    position: absolute;
+    right: -4rem;
+    top: -4rem;
+    width: 14rem;
+    height: 14rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--color-mark) 45%, transparent), transparent 70%);
+    pointer-events: none;
+  }
+
+  .featured__label {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-mark);
+  }
+
+  .featured__meta {
+    font-size: var(--text-sm);
+    color: var(--color-feature-muted);
+  }
+
+  .featured__title {
+    margin: 0;
+    font-size: clamp(1.9rem, 1.2rem + 3vw, 3.25rem);
+    line-height: 1.08;
+    max-width: 22ch;
+    color: var(--color-feature-text);
+  }
+
+  .featured__summary {
+    max-width: 55ch;
+    color: var(--color-feature-muted);
+  }
+
+  .featured__cta {
+    margin-top: var(--space-3);
+    font-weight: 700;
+    color: var(--color-feature-text);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .featured__card:hover {
+      transform: translateY(-3px);
+    }
+
+    .featured__card:hover .featured__cta {
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .featured__card {
+      padding: var(--space-8);
+    }
+  }
+
+  .work-cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .work-card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    height: 100%;
+    padding: var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: none;
+    transition:
+      border-color var(--duration-hover) var(--ease-out),
+      transform 300ms var(--ease-out);
+  }
+
+  .work-card h3 {
+    order: 1;
+    margin: 0;
     font-size: var(--text-lg);
-    line-height: 1.45;
+  }
+
+  .work-card__figure {
+    order: 0;
+    display: grid;
     margin-bottom: var(--space-2);
   }
 
-  @media (min-width: 640px) {
-    .evidence div {
-      grid-template-columns: 9rem minmax(0, 1fr);
-      gap: var(--space-5);
+  .work-card .meta {
+    order: 2;
+  }
+
+  .work-card__figure strong {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 1.8rem + 1.6vw, 3rem);
+    line-height: 1;
+    color: var(--color-accent-text);
+  }
+
+  .work-card__figure--text strong {
+    font-size: var(--text-2xl);
+  }
+
+  .work-card__figure span {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .work-card:hover {
+      border-color: var(--color-accent);
+      transform: translateY(-2px);
+    }
+
+    .work-card:hover h3 {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  @media (min-width: 700px) {
+    .work-card {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      column-gap: var(--space-5);
+      align-items: start;
+    }
+
+    .work-card__figure {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      margin: 0;
+    }
+
+    .work-card h3,
+    .work-card .meta {
+      grid-column: 2;
     }
   }
 
@@ -265,7 +541,6 @@ const latestPaper = [...publications].sort((a, b) => b.year.localeCompare(a.year
   }
 
   .preview > li {
-    max-width: none;
     padding: var(--space-4) 0;
     border-top: 1px solid var(--color-border);
   }
@@ -283,14 +558,64 @@ const latestPaper = [...publications].sort((a, b) => b.year.localeCompare(a.year
     margin-bottom: var(--space-1);
   }
 
-  .preview__result {
-    margin: 0;
-    color: var(--color-secondary);
+  .about p {
+    font-size: var(--text-lg);
+    line-height: 1.6;
+    max-width: 62ch;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .preview__result {
-      color: var(--color-muted);
+  .paths {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+  }
+
+  .paths a {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .paths li:first-child a {
+    padding-top: 0;
+  }
+
+  .paths__label {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 600;
+  }
+
+  .paths__label::after {
+    content: ' →';
+    color: var(--color-accent-text);
+  }
+
+  .paths__pitch {
+    color: var(--color-muted);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .paths a:hover .paths__label {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__dot {
+      animation: none;
+    }
+
+    .hero__photo img,
+    .featured__card,
+    .work-card {
+      transition: none;
+      transform: none !important;
     }
   }
 </style>

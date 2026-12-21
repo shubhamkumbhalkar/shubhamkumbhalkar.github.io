@@ -1,11 +1,29 @@
 {
   "nav": [
-    { "label": "Work", "href": "/work/" },
-    { "label": "Writing", "href": "/writing/" },
-    { "label": "Judging", "href": "/for/editors/#judging" },
-    { "label": "Experience", "href": "/for/hiring/#experience" },
-    { "label": "CV", "href": "/cv/" },
-    { "label": "Contact", "href": "/#contact" }
+    {
+      "label": "Work",
+      "href": "/work/"
+    },
+    {
+      "label": "Writing",
+      "href": "/writing/"
+    },
+    {
+      "label": "Judging",
+      "href": "/for/editors/#judging"
+    },
+    {
+      "label": "CV",
+      "href": "/cv/"
+    },
+    {
+      "label": "Contact",
+      "href": "/#contact"
+    }
   ],
-  "footer": "© 2026 Shubham Kumbhalkar. All rights reserved."
+  "footer": "© 2026 Shubham Kumbhalkar. All rights reserved.",
+  "verification": {
+    "google": "",
+    "bing": ""
+  }
 }

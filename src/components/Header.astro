@@ -6,12 +6,12 @@ const current = Astro.url.pathname;
 
 <header class="site-header">
   <div class="container site-header__inner">
-    <a class="site-header__mark" href="/" aria-label={`${profile.name}, home`}>SK</a>
+    <a class="site-header__mark" href="/" aria-label={`${profile.name}, home`}><span class="site-header__short" aria-hidden="true">SK</span><span class="site-header__full" aria-hidden="true">{profile.name}</span></a>
     <nav aria-label="Primary">
       <ul class="site-nav">
         {
           site.nav.map((item) => (
-            <li>
+            <li class={item.label === 'Judging' ? 'site-nav__optional' : undefined}>
               <a href={item.href} aria-current={item.href === current ? 'page' : undefined}>
                 {item.label}
               </a>
@@ -29,9 +29,31 @@ const current = Astro.url.pathname;
     background: var(--color-bg);
   }
 
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: saturate(1.4) blur(10px);
+    background: color-mix(in srgb, var(--color-bg) 86%, transparent);
+  }
+
+  .site-header__full {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .site-header__short {
+      display: none;
+    }
+
+    .site-header__full {
+      display: inline;
+    }
+  }
+
   .site-header__inner {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3) var(--space-5);
@@ -49,16 +71,30 @@ const current = Astro.url.pathname;
 
   .site-nav {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-4);
+    flex-wrap: nowrap;
+    gap: var(--space-1) clamp(0.7rem, 2.5vw, 1.25rem);
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
+  @media (max-width: 419px) {
+    .site-nav__optional {
+      display: none;
+    }
+  }
+
+  .site-header__mark,
   .site-nav a {
-    display: inline-block;
-    padding: var(--space-2) 0;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
     color: var(--color-text);
     text-decoration: none;
     font-weight: 500;

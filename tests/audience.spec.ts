@@ -16,7 +16,7 @@ const evidence: Record<string, RegExp[]> = {
 
 const privateItems = /\b(?:submitted|under review|manuscript in preparation)\b/i;
 
-test('home chooser shows all three paths and reaches each by keyboard', async ({ page }) => {
+test('home lists all three reader paths and reaches each by keyboard', async ({ page }) => {
   await page.goto('/');
   const chooser = page.locator('#paths');
   await expect(chooser.getByRole('heading', { level: 2 })).toBeVisible();
@@ -27,10 +27,10 @@ test('home chooser shows all three paths and reaches each by keyboard', async ({
     await expect(link).toHaveAttribute('href', path.href);
   }
 
-  // The chooser must sit high on the page: its top within roughly the first two screens on a phone.
-  await page.setViewportSize({ width: 390, height: 844 });
-  const top = await chooser.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-  expect(top).toBeLessThan(844 * 1.5);
+  // Reader paths are a secondary route now: they follow the work and writing.
+  const pathsTop = await chooser.evaluate((el) => el.getBoundingClientRect().top);
+  const workTop = await page.locator('#work').evaluate((el) => el.getBoundingClientRect().top);
+  expect(pathsTop).toBeGreaterThan(workTop);
 
   const reached = new Set<string>();
   for (let press = 0; press < 30 && reached.size < paths.length; press += 1) {

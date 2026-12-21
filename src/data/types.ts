@@ -20,7 +20,11 @@ export interface Profile {
   metaDescription: string;
   socialImage: string;
   socialImageAlt: string;
-  headshot: { webp: string; png: string; alt: string; width: number; height: number };
+  headshot: { webp: string; png: string; jpg: string; alt: string; width: number; height: number };
+  givenName: string;
+  alternateName: string;
+  familyName: string;
+  orcid: string;
   resume: string;
   worksFor: string;
   alumniOf: string[];
@@ -155,6 +159,8 @@ export interface NavItem {
 export interface Site {
   nav: NavItem[];
   footer: string;
+  /** Search Console / Bing verification tokens. Empty string = tag not rendered. */
+  verification: { google: string; bing: string };
 }
 
 export type AudienceSlug = 'editors' | 'hiring' | 'engineers';
@@ -186,4 +192,8 @@ export interface Home {
   evidence: { heading: string; items: EvidenceItem[] };
   /** Case-study slugs previewed on the home page. */
   selectedWork: string[];
+  intro: string;
+  featured: { label: string; venue: string; published: string; title: string; summary: string; url: string };
+  credentials: string[];
+  paths: { heading: string; intro: string };
 }

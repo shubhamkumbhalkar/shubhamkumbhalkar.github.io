@@ -4,6 +4,8 @@ import Figures from '../../components/Figures.astro';
 import ExternalLink from '../../components/ExternalLink.astro';
 import { caseStudies, profile } from '../../data';
 import type { CaseStudy } from '../../data/types';
+import { breadcrumbSchema, caseStudySchema } from '../../lib/structured-data';
+import { lastModifiedFor } from '../../lib/build-info';
 
 export function getStaticPaths() {
   return caseStudies.map((study) => ({ params: { slug: study.slug }, props: { study } }));
@@ -16,7 +18,19 @@ interface Props {
 const { study } = Astro.props;
 ---
 
-<Base title={`${study.title} | ${profile.name}`} description={study.summary}>
+<Base
+  title={`${study.title} | ${profile.name}`}
+  description={study.summary}
+  ogType="article"
+  structuredData={[
+    caseStudySchema(study, lastModifiedFor(['src/data/case-studies.json'])),
+    breadcrumbSchema([
+      { name: profile.name, path: '/' },
+      { name: 'Work', path: '/work/' },
+      { name: study.title, path: `/work/${study.slug}/` },
+    ]),
+  ]}
+>
   <article class="container case-study">
     <header class="case-study__head">
       <p class="eyebrow"><a href="/work/">Selected work</a></p>
