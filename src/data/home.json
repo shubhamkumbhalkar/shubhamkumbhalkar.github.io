@@ -1,6 +1,6 @@
 {
-  "eyebrow": "Senior software engineer · Amazon",
-  "statement": "I build software that has to keep working, across distributed systems, security, and applied AI.",
+  "eyebrow": "Software engineer at Amazon",
+  "statement": "I build software that has to keep working.",
   "chooser": {
     "heading": "What brought you here?",
     "intro": "Choose a path. Each one opens a page curated for that reader, with the details everyone else can skip."
@@ -19,17 +19,26 @@
       {
         "label": "Judging",
         "text": "Mentor and judge at HackMIT 2026, one of a 12-judge panel at Frontier Cascadia, and a core judge for the USAII Global AI Hackathon, which drew teams from 90+ countries.",
-        "link": { "label": "All judging", "url": "/for/editors/#judging" }
+        "link": {
+          "label": "All judging",
+          "url": "/for/editors/#judging"
+        }
       },
       {
         "label": "Production",
         "text": "A high-throughput Amazon system handling 500K+ requests per second across 5 external APIs, improving SLA adherence by 22%.",
-        "link": { "label": "Read the case study", "url": "/work/seller-inventory-forecasting/" }
+        "link": {
+          "label": "Read the case study",
+          "url": "/work/seller-inventory-forecasting/"
+        }
       },
       {
         "label": "Open source",
         "text": "Agent Skills, an MIT-licensed collection of reusable AI agent skills, including distributed-systems design review and zero-downtime migration.",
-        "link": { "label": "View on GitHub", "url": "https://github.com/shubhamkumbhalkar/skills" }
+        "link": {
+          "label": "View on GitHub",
+          "url": "https://github.com/shubhamkumbhalkar/skills"
+        }
       }
     ]
   },
@@ -37,5 +46,23 @@
     "seller-inventory-forecasting",
     "lendingclub-auto-refinance",
     "agent-skills"
-  ]
+  ],
+  "intro": "At Amazon I work on high-throughput backend services and the cloud infrastructure under them. Before that I spent three years at LendingClub on its auto refinance product. I write about what AI coding tools do to real codebases, and I judge hackathons, including HackMIT.",
+  "featured": {
+    "label": "Start here",
+    "venue": "BLOG@CACM",
+    "published": "2026-11-04",
+    "title": "The Real Cost of AI Code Shows Up 30 Days Later",
+    "summary": "",
+    "url": "https://cacm.acm.org/blogcacm/the-real-cost-of-ai-code-shows-up-30-days-later/"
+  },
+  "credentials": [
+    "Mentor and judge, HackMIT 2026",
+    "Judge, Frontier Cascadia at UW Foster",
+    "Core judge, USAII Global AI Hackathon"
+  ],
+  "paths": {
+    "heading": "Here for something specific?",
+    "intro": "Each page gathers what one kind of reader usually asks for."
+  }
 }

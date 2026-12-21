@@ -2,18 +2,106 @@
 import { caseStudies } from '../data';
 ---
 
-<ul class="entry-list">
+<ul class="entry-list case-cards">
   {
     caseStudies.map((study) => (
       <li>
-        <p class="meta">
-          {study.organization} · {study.period}
-        </p>
-        <h3>
-          <a href={`/work/${study.slug}/`}>{study.title}</a>
-        </h3>
-        <p>{study.summary}</p>
+        <a class="case-card" href={`/work/${study.slug}/`}>
+          <h2 class="case-card__title">{study.title}</h2>
+          {study.results[0] && (
+            <span class="case-card__figure">
+              <strong>{study.results[0].value}</strong>
+              <span>{study.results[0].label}</span>
+            </span>
+          )}
+          <span class="case-card__summary">{study.summary}</span>
+          <span class="meta case-card__meta">
+            {study.organization} · {study.period}
+          </span>
+        </a>
       </li>
     ))
   }
 </ul>
+
+<style>
+  .case-cards {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .case-cards > li,
+  .case-cards > li:first-child {
+    padding: 0;
+    border: 0;
+  }
+
+  .case-card {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: none;
+    transition:
+      border-color var(--duration-hover) var(--ease-out),
+      transform 300ms var(--ease-out);
+  }
+
+  .case-card__title {
+    order: 1;
+    margin: 0;
+    font-size: var(--text-xl);
+  }
+
+  .case-card__figure {
+    order: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+
+  .case-card__figure strong {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    line-height: 1;
+    color: var(--color-accent-text);
+  }
+
+  .case-card__figure span {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .case-card__summary {
+    order: 2;
+    color: var(--color-muted);
+    max-width: 68ch;
+  }
+
+  .case-card__meta {
+    order: 3;
+    margin: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .case-card:hover {
+      border-color: var(--color-accent);
+      transform: translateY(-2px);
+    }
+
+    .case-card:hover .case-card__title {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .case-card {
+      transform: none !important;
+    }
+  }
+</style>

@@ -6,7 +6,6 @@ import JudgingList from '../../../components/JudgingList.astro';
 import RecognitionList from '../../../components/RecognitionList.astro';
 import ExternalLink from '../../../components/ExternalLink.astro';
 import { education, judging, profile, profileLinks, recognition, writing } from '../../../data';
-import { writingSchemas } from '../../../lib/structured-data';
 
 const talks = recognition.featured.filter((item) => item.kind === 'talk');
 const honours = recognition.featured.filter((item) => item.kind !== 'talk');
@@ -24,7 +23,7 @@ const sections = [
 ];
 ---
 
-<AudiencePage slug="editors" sections={sections} structuredData={writingSchemas()}>
+<AudiencePage slug="editors" sections={sections}>
   <dl class="bio" slot="actions">
     <div>
       <dt>Role</dt>

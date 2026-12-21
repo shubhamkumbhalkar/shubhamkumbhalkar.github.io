@@ -100,16 +100,18 @@ test.describe('without JavaScript', () => {
 
   test('home page shows a curated set, not every section', async ({ page }) => {
     await open(page, '/');
-    for (const id of ['paths', 'evidence', 'work', 'writing', 'contact']) {
+    for (const id of ['work', 'writing', 'judging', 'about', 'paths', 'contact']) {
       await expect(page.locator(`#${id} h2`)).toBeVisible();
     }
     // Moved to destination pages; the home page must not render them again.
-    for (const id of ['skills', 'experience', 'judging', 'testimonials', 'education', 'projects', 'opensource']) {
+    for (const id of ['skills', 'experience', 'testimonials', 'education', 'projects', 'opensource']) {
       await expect(page.locator(`#${id}`)).toHaveCount(0);
     }
     await expect(page.locator('dl.figures')).toHaveCount(0);
     await expect(page.locator('figure blockquote')).toHaveCount(0);
     await expect(page.locator('#work li')).toHaveCount(3);
+    await expect(page.locator('#judging li')).toHaveCount(3);
+    await expect(page.locator('#featured-heading')).toBeVisible();
     await expect(page.locator('main')).toContainText('BLOG@CACM');
   });
 

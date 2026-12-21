@@ -2,19 +2,23 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { profile } from '../data';
-import { absoluteUrl, personSchema, serializeJsonLd } from '../lib/structured-data';
+import { profile, site } from '../data';
+import { absoluteUrl, personSchema, serializeJsonLd, websiteSchema } from '../lib/structured-data';
 
 interface Props {
   title: string;
   description: string;
   structuredData?: Record<string, unknown>[];
+  /** Open Graph type: "profile" on the home page, "article" on case studies. */
+  ogType?: 'website' | 'profile' | 'article';
 }
 
-const { title, description, structuredData = [] } = Astro.props;
+const { title, description, structuredData = [], ogType = 'website' } = Astro.props;
+const fontsHref =
+  'https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500..700&family=Roboto:wght@400;500;700&display=swap';
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
 const socialImage = absoluteUrl(profile.socialImage);
-const jsonLd = serializeJsonLd([personSchema(), ...structuredData]);
+const jsonLd = serializeJsonLd([personSchema(), websiteSchema(), ...structuredData]);
 ---
 
 <!doctype html>
@@ -29,7 +33,15 @@ const jsonLd = serializeJsonLd([personSchema(), ...structuredData]);
     <meta name="theme-color" content="#020617" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href={canonical} />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
+    {
+      ogType === 'profile' && (
+        <>
+          <meta property="profile:first_name" content={profile.givenName} />
+          <meta property="profile:last_name" content={profile.familyName} />
+        </>
+      )
+    }
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={profile.name} />
     <meta property="og:title" content={title} />
@@ -48,10 +60,11 @@ const jsonLd = serializeJsonLd([personSchema(), ...structuredData]);
     <link rel="sitemap" href="/sitemap.xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500..700&family=Roboto:wght@400;500;700&display=swap"
-    />
+    <link rel="preload" as="style" href={fontsHref} />
+    <link rel="stylesheet" href={fontsHref} media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href={fontsHref} /></noscript>
+    {site.verification.google && <meta name="google-site-verification" content={site.verification.google} />}
+    {site.verification.bing && <meta name="msvalidate.01" content={site.verification.bing} />}
 
     <script type="application/ld+json" set:html={jsonLd} />
   </head>
